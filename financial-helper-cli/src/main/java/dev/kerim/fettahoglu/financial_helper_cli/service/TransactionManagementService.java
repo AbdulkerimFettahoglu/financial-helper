@@ -205,6 +205,7 @@ public class TransactionManagementService {
                 .append("    <title>").append(escapeHtml(person.getName())).append(" - Özet Rapor</title>\n")
                 .append("    <link href=\"https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css\" ")
                 .append("rel=\"stylesheet\" integrity=\"sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH\" crossorigin=\"anonymous\">\n")
+                .append("    <script src=\"https://www.gstatic.com/charts/loader.js\"></script>\n")
                 .append("    <style>\n")
                 .append("        :root {\n")
                 .append("            --bs-body-color: #0A273D;\n")
@@ -225,6 +226,7 @@ public class TransactionManagementService {
                 .append("            --bs-border-color: #E0E0E0;\n")
                 .append("        }\n")
                 .append("        .table-striped { --bs-table-striped-bg: #DCEDE1; }\n")
+                .append("        #portfolio-stock-chart { min-height: 340px; }\n")
                 .append("    </style>\n")
                 .append("</head>\n<body class=\"bg-light\">\n")
                 .append("    <main class=\"container py-4 py-lg-5\">\n")
@@ -239,6 +241,17 @@ public class TransactionManagementService {
         appendCard(html, "Mevcut stok miktarı", totalCurrentAmount);
         appendCard(html, "Stok toplam maliyeti (TL)", totalStockCostTl);
         html.append("        </section>\n")
+                .append("        <section class=\"card rounded-3 shadow-sm border-0 mb-4\" aria-labelledby=\"portfolio-chart-heading\">\n")
+                .append("            <div class=\"card-body\">\n")
+                .append("                <h2 id=\"portfolio-chart-heading\" class=\"h5 card-title mb-3\">Ürün bazında mevcut stok değeri (TL)</h2>\n");
+        boolean hasCurrentStock = summaries.stream()
+                .anyMatch(summary -> summary.currentAmountTl().compareTo(BigDecimal.ZERO) > 0);
+        if (hasCurrentStock) {
+            html.append("                <div id=\"portfolio-stock-chart\" role=\"img\" aria-label=\"Ürünlere göre mevcut stok değerlerini TL cinsinden gösteren pasta grafik\"></div>\n");
+        } else {
+            html.append("                <p class=\"text-secondary mb-0\">Grafikte gösterilecek mevcut stok değeri bulunmuyor.</p>\n");
+        }
+        html.append("            </div>\n        </section>\n")
                 .append("        <section class=\"card rounded-3 shadow-sm border-0 mb-4\" aria-labelledby=\"products-heading\">\n")
                 .append("            <div class=\"card-body\">\n")
                 .append("                <h2 id=\"products-heading\" class=\"h5 card-title mb-3\">Ürün detayları</h2>\n")
@@ -287,8 +300,49 @@ public class TransactionManagementService {
                 .append("                </div>\n            </div>\n        </section>\n")
                 .append("        <p class=\"small text-secondary\">Stok yokken kâr/zarar, mevcut stoku sıfır olan ürünlerde toplam satıştan toplam alışın çıkarılmasıyla hesaplanır. ")
                 .append("Birim maliyet, Stock kaydındaki medianCostTl alanından alınır. Rapor para değerlerini TL olarak gösterir.</p>\n")
-                .append("    </main>\n</body>\n</html>\n");
+                .append("    </main>\n");
+        if (hasCurrentStock) {
+            appendStockChartScript(html, summaries);
+        }
+        html.append("</body>\n</html>\n");
         return html.toString();
+    }
+
+    private void appendStockChartScript(StringBuilder html, List<ProductSummary> summaries) {
+        html.append("    <script>\n")
+                .append("        google.charts.load('current', { packages: ['corechart'] });\n")
+                .append("        google.charts.setOnLoadCallback(drawPortfolioStockChart);\n")
+                .append("        function drawPortfolioStockChart() {\n")
+                .append("            const data = google.visualization.arrayToDataTable([\n")
+                .append("                ['Ürün', 'Mevcut stok değeri (TL)']");
+        for (ProductSummary summary : summaries) {
+            BigDecimal amountTl = summary.currentAmountTl();
+            if (amountTl.compareTo(BigDecimal.ZERO) <= 0) {
+                continue;
+            }
+            String productLabel = Objects.toString(summary.product.getName(), "")
+                    + " (" + Objects.toString(summary.product.getShortname(), "") + ")";
+            html.append(",\n                ['").append(escapeJavaScript(productLabel)).append("', ")
+                    .append(amountTl.toPlainString()).append("]");
+        }
+        html.append("\n            ]);\n")
+                .append("            const chart = new google.visualization.PieChart(document.getElementById('portfolio-stock-chart'));\n")
+                .append("            chart.draw(data, {\n")
+                .append("                chartArea: { left: 12, top: 12, width: '96%', height: '88%' },\n")
+                .append("                legend: { position: 'right', textStyle: { color: '#0A273D' } },\n")
+                .append("                tooltip: { text: 'both' },\n")
+                .append("                colors: ['#059688', '#3AA7EA', '#FFBE3C', '#1B3E65', '#63B9A4', '#6EBBEE', '#FFCF6E', '#007171', '#A7D5C2', '#B2DDF8']\n")
+                .append("            });\n")
+                .append("        }\n")
+                .append("        window.addEventListener('resize', drawPortfolioStockChart);\n")
+                .append("    </script>\n");
+    }
+
+    private String escapeJavaScript(String value) {
+        return value.replace("\\", "\\\\").replace("'", "\\'")
+                .replace("\"", "\\\"").replace("\r", "\\r").replace("\n", "\\n")
+                .replace("\u2028", "\\u2028").replace("\u2029", "\\u2029")
+                .replace("<", "\\x3C").replace(">", "\\x3E").replace("&", "\\x26");
     }
     private void appendCard(StringBuilder html, String label, BigDecimal value) {
         html.append("            <div class=\"col\">\n")
@@ -327,6 +381,10 @@ public class TransactionManagementService {
 
         private BigDecimal currentAmount() {
             return stock == null ? boughtAmount.subtract(soldAmount) : zero(stock.getCurrentAmount());
+        }
+
+        private BigDecimal currentAmountTl() {
+            return currentAmount().multiply(zero(product.getPriceTl()));
         }
 
         private BigDecimal stockCostTl() {
