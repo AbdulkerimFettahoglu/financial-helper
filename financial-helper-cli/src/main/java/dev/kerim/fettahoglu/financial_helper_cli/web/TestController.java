@@ -15,6 +15,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.util.List;
 
 @RestController
@@ -33,14 +34,20 @@ public class TestController {
         Product tmg = productRepository.findByShortname("TMG").get();
         List<Transaction> ls = transactionRepository.findAll();
         transactionRepository.deleteAll(ls);
-        CreateTransactionDto tx1 = new CreateTransactionDto(nur.getId(), tmg.getId(), new BigDecimal(40853), new BigDecimal(0.73476), BigDecimal.ONE, TransactionType.BUY);
-        CreateTransactionDto tx2 = new CreateTransactionDto(nur.getId(), tmg.getId(), new BigDecimal(25953), new BigDecimal(0.77035), BigDecimal.ONE, TransactionType.BUY);
-        CreateTransactionDto tx3 = new CreateTransactionDto(nur.getId(), tmg.getId(), new BigDecimal(17325), new BigDecimal(0.86600), BigDecimal.ONE, TransactionType.BUY);
-        CreateTransactionDto tx4 = new CreateTransactionDto(nur.getId(), tmg.getId(), new BigDecimal(35760), new BigDecimal(0.95968), BigDecimal.ONE, TransactionType.SELL);
+        CreateTransactionDto tx1 = new CreateTransactionDto(nur.getId(), tmg.getId(), new BigDecimal(40853), new BigDecimal(0.73476), BigDecimal.ONE, TransactionType.BUY, LocalDate.now());
+        CreateTransactionDto tx2 = new CreateTransactionDto(nur.getId(), tmg.getId(), new BigDecimal(25953), new BigDecimal(0.77035), BigDecimal.ONE, TransactionType.BUY, LocalDate.now());
+        CreateTransactionDto tx3 = new CreateTransactionDto(nur.getId(), tmg.getId(), new BigDecimal(17325), new BigDecimal(0.86600), BigDecimal.ONE, TransactionType.BUY, LocalDate.now());
+        CreateTransactionDto tx4 = new CreateTransactionDto(nur.getId(), tmg.getId(), new BigDecimal(35760), new BigDecimal(0.95968), BigDecimal.ONE, TransactionType.SELL, LocalDate.now());
         transactionManagementService.addTransaction(tx1);
         transactionManagementService.addTransaction(tx2);
         transactionManagementService.addTransaction(tx3);
         transactionManagementService.addTransaction(tx4);
+    }
+
+    @GetMapping("/create-summary")
+    public void createSummay() {
+        Person hatice = personRepository.findByName("Hatice").get();
+        transactionManagementService.createSummary(hatice);
     }
 
 }
