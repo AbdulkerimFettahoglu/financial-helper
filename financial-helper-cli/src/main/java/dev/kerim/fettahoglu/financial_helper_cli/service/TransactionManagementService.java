@@ -198,60 +198,84 @@ public class TransactionManagementService {
                                     BigDecimal totalCurrentAmount, BigDecimal totalStockCostTl,
                                     BigDecimal profitLossWithoutStockTl) {
         StringBuilder html = new StringBuilder();
-        html.append("<!doctype html><html lang=\"tr\"><head><meta charset=\"UTF-8\">")
-                .append("<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">")
-                .append("<title>").append(escapeHtml(person.getName())).append(" - Özet Rapor</title>")
-                .append("<style>body{font:15px Arial,sans-serif;margin:32px;color:#222}h1{margin-bottom:6px}")
-                .append(".muted{color:#666}.totals{display:flex;gap:12px;flex-wrap:wrap;margin:24px 0}")
-                .append(".card{background:#f3f5f7;padding:14px 18px;border-radius:8px;min-width:170px}")
-                .append(".label{display:block;color:#666;font-size:12px;margin-bottom:8px}table{border-collapse:collapse;width:100%}")
-                .append("th,td{padding:10px;border-bottom:1px solid #ddd;text-align:right}th:first-child,td:first-child{text-align:left}")
-                .append("th{background:#f3f5f7}</style></head><body>")
-                .append("<h1>").append(escapeHtml(person.getName())).append(" için finansal özet</h1>")
-                .append("<p class=\"muted\">Oluşturulma: ")
+        html.append("<!doctype html>\n")
+                .append("<html lang=\"tr\">\n<head>\n")
+                .append("    <meta charset=\"UTF-8\">\n")
+                .append("    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n")
+                .append("    <title>").append(escapeHtml(person.getName())).append(" - Özet Rapor</title>\n")
+                .append("    <link href=\"https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css\" ")
+                .append("rel=\"stylesheet\" integrity=\"sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH\" crossorigin=\"anonymous\">\n")
+                .append("</head>\n<body class=\"bg-light\">\n")
+                .append("    <main class=\"container py-4 py-lg-5\">\n")
+                .append("        <header class=\"mb-4\">\n")
+                .append("            <h1 class=\"h2 mb-1\">").append(escapeHtml(person.getName())).append(" için finansal özet</h1>\n")
+                .append("            <p class=\"text-secondary mb-0\">Oluşturulma: ")
                 .append(LocalDateTime.now().format(DateTimeFormatter.ofPattern("dd.MM.yyyy HH:mm")))
-                .append("</p><div class=\"totals\">");
+                .append("</p>\n        </header>\n")
+                .append("        <section class=\"row row-cols-1 row-cols-sm-2 row-cols-xl-4 g-3 mb-4\" aria-label=\"Portföy özeti\">\n");
         appendCard(html, "Toplam alış (TL)", totalBoughtTl);
         appendCard(html, "Toplam satış (TL)", totalSoldTl);
         appendCard(html, "Mevcut stok miktarı", totalCurrentAmount);
         appendCard(html, "Stok toplam maliyeti (TL)", totalStockCostTl);
-        html.append("</div><table><thead><tr><th>Ürün</th><th>Alınan miktar</th>")
-                .append("<th>Toplam alış (TL)</th><th>Satılan miktar</th><th>Toplam satış (TL)</th>")
-                .append("<th>Mevcut stok</th><th>Stok maliyeti (TL)</th><th>Birim maliyet (TL)</th>")
-                .append("<th>Stok yokken kâr/zarar (TL)</th>")
-                .append("</tr></thead><tbody>");
+        html.append("        </section>\n")
+                .append("        <section class=\"card shadow-sm mb-4\" aria-labelledby=\"products-heading\">\n")
+                .append("            <div class=\"card-body\">\n")
+                .append("                <h2 id=\"products-heading\" class=\"h5 card-title mb-3\">Ürün detayları</h2>\n")
+                .append("                <div class=\"table-responsive\">\n")
+                .append("                    <table class=\"table table-striped table-hover align-middle mb-0\">\n")
+                .append("                        <thead class=\"table-light\">\n                            <tr>\n")
+                .append("                                <th scope=\"col\">Ürün</th>\n")
+                .append("                                <th scope=\"col\" class=\"text-end\">Alınan miktar</th>\n")
+                .append("                                <th scope=\"col\" class=\"text-end\">Toplam alış (TL)</th>\n")
+                .append("                                <th scope=\"col\" class=\"text-end\">Satılan miktar</th>\n")
+                .append("                                <th scope=\"col\" class=\"text-end\">Toplam satış (TL)</th>\n")
+                .append("                                <th scope=\"col\" class=\"text-end\">Mevcut stok</th>\n")
+                .append("                                <th scope=\"col\" class=\"text-end\">Stok maliyeti (TL)</th>\n")
+                .append("                                <th scope=\"col\" class=\"text-end\">Birim maliyet (TL)</th>\n")
+                .append("                                <th scope=\"col\" class=\"text-end\">Stok yokken kâr/zarar (TL)</th>\n")
+                .append("                            </tr>\n                        </thead>\n                        <tbody>\n");
 
         if (summaries.isEmpty()) {
-            html.append("<tr><td colspan=\"9\">Bu kişi için ürün veya işlem kaydı bulunamadı.</td></tr>");
+            html.append("                            <tr><td colspan=\"9\" class=\"text-center text-secondary py-4\">Bu kişi için ürün veya işlem kaydı bulunamadı.</td></tr>\n");
         } else {
             for (ProductSummary summary : summaries) {
                 boolean hasNoStock = summary.currentAmount().compareTo(BigDecimal.ZERO) == 0;
                 BigDecimal productProfitLoss = hasNoStock
                         ? summary.totalSoldTl.subtract(summary.totalBoughtTl)
                         : null;
-                html.append("<tr><td>").append(escapeHtml(summary.product.getName())).append(" (")
-                        .append(escapeHtml(summary.product.getShortname())).append(")</td><td>")
-                        .append(format(summary.boughtAmount)).append("</td><td>")
-                        .append(format(summary.totalBoughtTl)).append("</td><td>")
-                        .append(format(summary.soldAmount)).append("</td><td>")
-                        .append(format(summary.totalSoldTl)).append("</td><td>")
-                        .append(format(summary.currentAmount())).append("</td><td>")
-                        .append(format(summary.stockCostTl())).append("</td><td>")
-                        .append(format(summary.unitCostTl())).append("</td><td>")
+                html.append("                            <tr>\n                                <th scope=\"row\">")
+                        .append(escapeHtml(summary.product.getName())).append(" (")
+                        .append(escapeHtml(summary.product.getShortname())).append(")</th>\n")
+                        .append("                                <td class=\"text-end\">").append(format(summary.boughtAmount)).append("</td>\n")
+                        .append("                                <td class=\"text-end\">").append(format(summary.totalBoughtTl)).append("</td>\n")
+                        .append("                                <td class=\"text-end\">").append(format(summary.soldAmount)).append("</td>\n")
+                        .append("                                <td class=\"text-end\">").append(format(summary.totalSoldTl)).append("</td>\n")
+                        .append("                                <td class=\"text-end\">").append(format(summary.currentAmount())).append("</td>\n")
+                        .append("                                <td class=\"text-end\">").append(format(summary.stockCostTl())).append("</td>\n")
+                        .append("                                <td class=\"text-end\">").append(format(summary.unitCostTl())).append("</td>\n")
+                        .append("                                <td class=\"text-end\">")
                         .append(productProfitLoss == null ? "—" : format(productProfitLoss))
-                        .append("</td></tr>");
+                        .append("</td>\n                            </tr>\n");
             }
         }
-        html.append("</tbody><tfoot><tr><th colspan=\"8\">Stoksuz yatırım araçları toplam kâr/zararı (TL)</th><th>")
-                .append(format(profitLossWithoutStockTl)).append("</th></tr></tfoot></table>");
-        return html.append("<p class=\"muted\">Stok yokken kâr/zarar, mevcut stoku sıfır olan ürünlerde toplam satıştan toplam alışın çıkarılmasıyla hesaplanır. ")
-                .append("Birim maliyet, Stock kaydındaki medianCostTl alanından alınır.")
-                .append(" Rapor para değerlerini TL olarak gösterir.</p></body></html>").toString();
+        html.append("                        </tbody>\n                        <tfoot>\n")
+                .append("                            <tr class=\"table-light\">\n")
+                .append("                                <th colspan=\"8\" scope=\"row\">Stoksuz yatırım araçları toplam kâr/zararı (TL)</th>\n")
+                .append("                                <td class=\"text-end fw-semibold\">").append(format(profitLossWithoutStockTl)).append("</td>\n")
+                .append("                            </tr>\n                        </tfoot>\n                    </table>\n")
+                .append("                </div>\n            </div>\n        </section>\n")
+                .append("        <p class=\"small text-secondary\">Stok yokken kâr/zarar, mevcut stoku sıfır olan ürünlerde toplam satıştan toplam alışın çıkarılmasıyla hesaplanır. ")
+                .append("Birim maliyet, Stock kaydındaki medianCostTl alanından alınır. Rapor para değerlerini TL olarak gösterir.</p>\n")
+                .append("    </main>\n</body>\n</html>\n");
+        return html.toString();
     }
-
     private void appendCard(StringBuilder html, String label, BigDecimal value) {
-        html.append("<div class=\"card\"><span class=\"label\">").append(label)
-                .append("</span><strong>").append(format(value)).append("</strong></div>");
+        html.append("            <div class=\"col\">\n")
+                .append("                <div class=\"card h-100 shadow-sm\">\n")
+                .append("                    <div class=\"card-body\">\n")
+                .append("                        <h2 class=\"h6 card-title text-secondary\">").append(escapeHtml(label)).append("</h2>\n")
+                .append("                        <p class=\"fs-4 fw-semibold mb-0\">").append(format(value)).append("</p>\n")
+                .append("                    </div>\n                </div>\n            </div>\n");
     }
 
     private String format(BigDecimal value) {
