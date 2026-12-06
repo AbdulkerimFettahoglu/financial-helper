@@ -205,11 +205,32 @@ public class TransactionManagementService {
                 .append("    <title>").append(escapeHtml(person.getName())).append(" - Özet Rapor</title>\n")
                 .append("    <link href=\"https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css\" ")
                 .append("rel=\"stylesheet\" integrity=\"sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH\" crossorigin=\"anonymous\">\n")
+                .append("    <style>\n")
+                .append("        :root {\n")
+                .append("            --bs-body-color: #0A273D;\n")
+                .append("            --bs-body-bg: #F8F8F8;\n")
+                .append("            --bs-primary: #059688;\n")
+                .append("            --bs-primary-rgb: 5, 150, 136;\n")
+                .append("            --bs-secondary: #595959;\n")
+                .append("            --bs-secondary-rgb: 89, 89, 89;\n")
+                .append("            --bs-secondary-color: #595959;\n")
+                .append("            --bs-dark: #0A273D;\n")
+                .append("            --bs-dark-rgb: 10, 39, 61;\n")
+                .append("            --bs-warning: #FFBE3C;\n")
+                .append("            --bs-warning-rgb: 255, 190, 60;\n")
+                .append("            --bs-success: #059688;\n")
+                .append("            --bs-success-rgb: 5, 150, 136;\n")
+                .append("            --bs-light: #F8F8F8;\n")
+                .append("            --bs-light-rgb: 248, 248, 248;\n")
+                .append("            --bs-border-color: #E0E0E0;\n")
+                .append("        }\n")
+                .append("        .table-striped { --bs-table-striped-bg: #DCEDE1; }\n")
+                .append("    </style>\n")
                 .append("</head>\n<body class=\"bg-light\">\n")
                 .append("    <main class=\"container py-4 py-lg-5\">\n")
-                .append("        <header class=\"mb-4\">\n")
+                .append("        <header class=\"bg-dark text-white rounded-3 border-start border-4 border-warning p-4 mb-4 shadow-sm\">\n")
                 .append("            <h1 class=\"h2 mb-1\">").append(escapeHtml(person.getName())).append(" için finansal özet</h1>\n")
-                .append("            <p class=\"text-secondary mb-0\">Oluşturulma: ")
+                .append("            <p class=\"text-white-50 mb-0\">Oluşturulma: ")
                 .append(LocalDateTime.now().format(DateTimeFormatter.ofPattern("dd.MM.yyyy HH:mm")))
                 .append("</p>\n        </header>\n")
                 .append("        <section class=\"row row-cols-1 row-cols-sm-2 row-cols-xl-4 g-3 mb-4\" aria-label=\"Portföy özeti\">\n");
@@ -218,12 +239,12 @@ public class TransactionManagementService {
         appendCard(html, "Mevcut stok miktarı", totalCurrentAmount);
         appendCard(html, "Stok toplam maliyeti (TL)", totalStockCostTl);
         html.append("        </section>\n")
-                .append("        <section class=\"card shadow-sm mb-4\" aria-labelledby=\"products-heading\">\n")
+                .append("        <section class=\"card rounded-3 shadow-sm border-0 mb-4\" aria-labelledby=\"products-heading\">\n")
                 .append("            <div class=\"card-body\">\n")
                 .append("                <h2 id=\"products-heading\" class=\"h5 card-title mb-3\">Ürün detayları</h2>\n")
                 .append("                <div class=\"table-responsive\">\n")
                 .append("                    <table class=\"table table-striped table-hover align-middle mb-0\">\n")
-                .append("                        <thead class=\"table-light\">\n                            <tr>\n")
+                .append("                        <thead class=\"table-dark\">\n                            <tr>\n")
                 .append("                                <th scope=\"col\">Ürün</th>\n")
                 .append("                                <th scope=\"col\" class=\"text-end\">Alınan miktar</th>\n")
                 .append("                                <th scope=\"col\" class=\"text-end\">Toplam alış (TL)</th>\n")
@@ -259,7 +280,7 @@ public class TransactionManagementService {
             }
         }
         html.append("                        </tbody>\n                        <tfoot>\n")
-                .append("                            <tr class=\"table-light\">\n")
+                .append("                            <tr class=\"table-success\">\n")
                 .append("                                <th colspan=\"8\" scope=\"row\">Stoksuz yatırım araçları toplam kâr/zararı (TL)</th>\n")
                 .append("                                <td class=\"text-end fw-semibold\">").append(format(profitLossWithoutStockTl)).append("</td>\n")
                 .append("                            </tr>\n                        </tfoot>\n                    </table>\n")
@@ -271,10 +292,10 @@ public class TransactionManagementService {
     }
     private void appendCard(StringBuilder html, String label, BigDecimal value) {
         html.append("            <div class=\"col\">\n")
-                .append("                <div class=\"card h-100 shadow-sm\">\n")
+                .append("                <div class=\"card h-100 shadow-sm border-0 border-top border-4 border-primary\">\n")
                 .append("                    <div class=\"card-body\">\n")
                 .append("                        <h2 class=\"h6 card-title text-secondary\">").append(escapeHtml(label)).append("</h2>\n")
-                .append("                        <p class=\"fs-4 fw-semibold mb-0\">").append(format(value)).append("</p>\n")
+                .append("                        <p class=\"fs-4 fw-semibold text-primary mb-0\">").append(format(value)).append("</p>\n")
                 .append("                    </div>\n                </div>\n            </div>\n");
     }
 
