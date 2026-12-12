@@ -158,6 +158,22 @@ public class FinancialHelperCliApplication {
 		transactionManagementService.addTransaction(tx61);
 		transactionManagementService.addTransaction(tx62);
 
+		Product btc = new Product();
+		btc.setName("BTC");
+		btc.setShortname("BTC");
+		btc.setAmountType(AmountType.COIN);
+		btc.setPriceTl(new BigDecimal(47782));
+		btc.setPriceDollar(BigDecimal.ONE);
+		btc = productRepository.save(btc);
+		CreateTransactionDto tx71 = new CreateTransactionDto(hatice.getId(), btc.getId(),
+				new BigDecimal(1), new BigDecimal(45000), BigDecimal.ONE,
+				TransactionType.BUY, LocalDate.of(2026,12,1));
+		CreateTransactionDto tx72 = new CreateTransactionDto(hatice.getId(), btc.getId(),
+				new BigDecimal(1), new BigDecimal(20000), BigDecimal.ONE,
+				TransactionType.SELL, LocalDate.of(2026,12,2));
+		transactionManagementService.addTransaction(tx71);
+		transactionManagementService.addTransaction(tx72);
+
 		transactionManagementService.createSummary(hatice);
 
 		/*Person must = new Person();
