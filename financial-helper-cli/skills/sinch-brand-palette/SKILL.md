@@ -1,7 +1,6 @@
 ---
 name: sinch-brand-palette
 description: Apply the Sinch palette from palette_overview.svg to UI design and frontend code. Use when the user requests Sinch branding or references this palette; do not apply it when another brand or palette is specified.
-url: https://www.frontify.com/en/guide/brand-guidelines-examples
 ---
 
 # Sinch brand palette

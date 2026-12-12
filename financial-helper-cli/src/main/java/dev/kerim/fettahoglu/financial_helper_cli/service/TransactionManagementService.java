@@ -15,11 +15,14 @@ import java.math.RoundingMode;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.text.DecimalFormat;
+import java.text.DecimalFormatSymbols;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 
@@ -169,6 +172,7 @@ public class TransactionManagementService {
         BigDecimal totalSoldTl = BigDecimal.ZERO;
         BigDecimal totalCurrentAmount = BigDecimal.ZERO;
         BigDecimal totalStockCostTl = BigDecimal.ZERO;
+        BigDecimal totalBoughtWithoutStockTl = BigDecimal.ZERO;
         BigDecimal profitLossWithoutStockTl = BigDecimal.ZERO;
         for (ProductSummary summary : productSummaries) {
             totalBoughtTl = totalBoughtTl.add(summary.totalBoughtTl);
@@ -176,13 +180,14 @@ public class TransactionManagementService {
             totalCurrentAmount = totalCurrentAmount.add(summary.currentAmount());
             totalStockCostTl = totalStockCostTl.add(summary.stockCostTl());
             if (summary.currentAmount().compareTo(BigDecimal.ZERO) == 0) {
+                totalBoughtWithoutStockTl = totalBoughtWithoutStockTl.add(summary.totalBoughtTl);
                 profitLossWithoutStockTl = profitLossWithoutStockTl
                         .add(summary.totalSoldTl.subtract(summary.totalBoughtTl));
             }
         }
 
         String html = buildSummaryHtml(person, productSummaries, totalBoughtTl, totalSoldTl,
-                totalCurrentAmount, totalStockCostTl, profitLossWithoutStockTl);
+                totalCurrentAmount, totalStockCostTl, totalBoughtWithoutStockTl, profitLossWithoutStockTl);
         Path reportDirectory = Path.of("src", "main", "resources", "reports");
         Path reportFile = reportDirectory.resolve("person-" + person.getId() + ".html");
         try {
@@ -196,20 +201,40 @@ public class TransactionManagementService {
     private String buildSummaryHtml(Person person, List<ProductSummary> summaries,
                                     BigDecimal totalBoughtTl, BigDecimal totalSoldTl,
                                     BigDecimal totalCurrentAmount, BigDecimal totalStockCostTl,
-                                    BigDecimal profitLossWithoutStockTl) {
+                                    BigDecimal totalBoughtWithoutStockTl, BigDecimal profitLossWithoutStockTl) {
+        BigDecimal totalCurrentStockValueTl = summaries.stream()
+                .map(ProductSummary::currentAmountTl)
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
+        long activeProductCount = summaries.stream()
+                .filter(summary -> summary.currentAmount().compareTo(BigDecimal.ZERO) > 0)
+                .count();
+        boolean hasCurrentStock = totalCurrentStockValueTl.compareTo(BigDecimal.ZERO) > 0;
+        String generatedAt = LocalDateTime.now().format(DateTimeFormatter.ofPattern("dd.MM.yyyy HH:mm"));
+
         StringBuilder html = new StringBuilder();
         html.append("<!doctype html>\n")
                 .append("<html lang=\"tr\">\n<head>\n")
                 .append("    <meta charset=\"UTF-8\">\n")
                 .append("    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n")
-                .append("    <title>").append(escapeHtml(person.getName())).append(" - Özet Rapor</title>\n")
+                .append("    <title>").append(escapeHtml(person.getName())).append(" - Finansal Özet Raporu</title>\n")
                 .append("    <link href=\"https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css\" ")
                 .append("rel=\"stylesheet\" integrity=\"sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH\" crossorigin=\"anonymous\">\n")
                 .append("    <script src=\"https://www.gstatic.com/charts/loader.js\"></script>\n")
                 .append("    <style>\n")
                 .append("        :root {\n")
+                .append("            --sinch-deep-navy: #0A273D;\n")
+                .append("            --sinch-navy: #1B3E65;\n")
+                .append("            --sinch-yellow: #FFBE3C;\n")
+                .append("            --sinch-teal: #059688;\n")
+                .append("            --sinch-deep-teal: #007171;\n")
+                .append("            --sinch-mint: #DCEDE1;\n")
+                .append("            --sinch-blue: #3AA7EA;\n")
+                .append("            --sinch-pale-blue: #DEF2FF;\n")
+                .append("            --sinch-deep-red: #D13D42;\n")
                 .append("            --bs-body-color: #0A273D;\n")
                 .append("            --bs-body-bg: #F8F8F8;\n")
+                .append("            --bs-heading-color: #0A273D;\n")
+                .append("            --bs-emphasis-color: #0A273D;\n")
                 .append("            --bs-primary: #059688;\n")
                 .append("            --bs-primary-rgb: 5, 150, 136;\n")
                 .append("            --bs-secondary: #595959;\n")
@@ -219,46 +244,113 @@ public class TransactionManagementService {
                 .append("            --bs-dark-rgb: 10, 39, 61;\n")
                 .append("            --bs-warning: #FFBE3C;\n")
                 .append("            --bs-warning-rgb: 255, 190, 60;\n")
-                .append("            --bs-success: #059688;\n")
-                .append("            --bs-success-rgb: 5, 150, 136;\n")
+                .append("            --bs-info: #3AA7EA;\n")
+                .append("            --bs-info-rgb: 58, 167, 234;\n")
+                .append("            --bs-info-bg-subtle: #DEF2FF;\n")
+                .append("            --bs-info-border-subtle: #B2DDF8;\n")
+                .append("            --bs-info-text-emphasis: #0A273D;\n")
+                .append("            --bs-success: #007171;\n")
+                .append("            --bs-success-rgb: 0, 113, 113;\n")
+                .append("            --bs-danger: #D13D42;\n")
+                .append("            --bs-danger-rgb: 209, 61, 66;\n")
                 .append("            --bs-light: #F8F8F8;\n")
                 .append("            --bs-light-rgb: 248, 248, 248;\n")
                 .append("            --bs-border-color: #E0E0E0;\n")
                 .append("        }\n")
-                .append("        .table-striped { --bs-table-striped-bg: #DCEDE1; }\n")
+                .append("        .report-hero {\n")
+                .append("            background: linear-gradient(135deg, var(--sinch-deep-navy) 0%, var(--sinch-navy) 100%);\n")
+                .append("            border-left: 5px solid var(--sinch-yellow);\n")
+                .append("        }\n")
+                .append("        .hero-meta-pill {\n")
+                .append("            background-color: rgba(255, 255, 255, 0.12);\n")
+                .append("            border: 1px solid rgba(255, 255, 255, 0.22);\n")
+                .append("            color: #FFFFFF;\n")
+                .append("        }\n")
+                .append("        .kpi-card-navy { border-top-color: var(--sinch-navy) !important; }\n")
+                .append("        .tabular-nums { font-variant-numeric: tabular-nums; }\n")
+                .append("        .report-table {\n")
+                .append("            --bs-table-bg: #FFFFFF;\n")
+                .append("            --bs-table-color: #0A273D;\n")
+                .append("            --bs-table-striped-bg: rgba(220, 237, 225, 0.45);\n")
+                .append("            --bs-table-striped-color: #0A273D;\n")
+                .append("            --bs-table-hover-bg: var(--sinch-pale-blue);\n")
+                .append("            --bs-table-hover-color: #0A273D;\n")
+                .append("            --bs-table-border-color: #E0E0E0;\n")
+                .append("        }\n")
+                .append("        .report-table thead th {\n")
+                .append("            background-color: var(--sinch-deep-navy);\n")
+                .append("            color: #FFFFFF;\n")
+                .append("            border-bottom: 2px solid var(--sinch-teal);\n")
+                .append("            font-weight: 600;\n")
+                .append("            white-space: nowrap;\n")
+                .append("        }\n")
+                .append("        .report-table tfoot tr {\n")
+                .append("            --bs-table-bg: var(--sinch-mint);\n")
+                .append("            --bs-table-color: var(--sinch-deep-navy);\n")
+                .append("            border-top: 2px solid var(--sinch-teal);\n")
+                .append("        }\n")
+                .append("        .product-ticker {\n")
+                .append("            background-color: var(--sinch-pale-blue);\n")
+                .append("            color: var(--sinch-deep-navy);\n")
+                .append("            font-weight: 600;\n")
+                .append("        }\n")
+                .append("        .profit-loss-badge { font-size: 0.85em; font-weight: 600; min-width: 6.25rem; }\n")
+                .append("        .profit-loss-positive { background-color: var(--sinch-deep-teal); color: #FFFFFF; }\n")
+                .append("        .profit-loss-negative { background-color: var(--sinch-deep-red); color: #FFFFFF; }\n")
+                .append("        .profit-loss-neutral { background-color: #F2F2F2; color: var(--sinch-deep-navy); border: 1px solid #CCCCCC; }\n")
+                .append("        .report-note {\n")
+                .append("            background-color: var(--sinch-pale-blue);\n")
+                .append("            border-left: 4px solid var(--sinch-blue);\n")
+                .append("            color: var(--sinch-deep-navy);\n")
+                .append("        }\n")
                 .append("        #portfolio-stock-chart { min-height: 340px; }\n")
                 .append("    </style>\n")
                 .append("</head>\n<body class=\"bg-light\">\n")
                 .append("    <main class=\"container py-4 py-lg-5\">\n")
-                .append("        <header class=\"bg-dark text-white rounded-3 border-start border-4 border-warning p-4 mb-4 shadow-sm\">\n")
-                .append("            <h1 class=\"h2 mb-1\">").append(escapeHtml(person.getName())).append(" için finansal özet</h1>\n")
-                .append("            <p class=\"text-white-50 mb-0\">Oluşturulma: ")
-                .append(LocalDateTime.now().format(DateTimeFormatter.ofPattern("dd.MM.yyyy HH:mm")))
-                .append("</p>\n        </header>\n")
+                .append("        <header class=\"report-hero text-white rounded-3 p-4 p-lg-5 mb-4 shadow-sm\">\n")
+                .append("            <div class=\"d-flex flex-column flex-lg-row justify-content-between align-items-lg-end gap-3\">\n")
+                .append("                <div>\n")
+                .append("                    <span class=\"badge rounded-pill bg-warning text-dark fw-semibold mb-2\">Portföy Özeti</span>\n")
+                .append("                    <h1 class=\"h2 text-white mb-1\">").append(escapeHtml(person.getName())).append(" için finansal özet</h1>\n")
+                .append("                    <p class=\"text-white-50 mb-0\">Stok pozisyonları, maliyet dağılımı ve gerçekleşen kâr/zarar raporu</p>\n")
+                .append("                </div>\n")
+                .append("                <div class=\"d-flex flex-wrap gap-2\">\n")
+                .append("                    <span class=\"badge rounded-pill hero-meta-pill fw-normal px-3 py-2\">Oluşturulma: ")
+                .append(generatedAt).append("</span>\n")
+                .append("                    <span class=\"badge rounded-pill hero-meta-pill fw-normal px-3 py-2\">")
+                .append(summaries.size()).append(" ürün · ").append(activeProductCount).append(" aktif stok</span>\n")
+                .append("                </div>\n")
+                .append("            </div>\n")
+                .append("        </header>\n")
                 .append("        <section class=\"row row-cols-1 row-cols-sm-2 row-cols-xl-4 g-3 mb-4\" aria-label=\"Portföy özeti\">\n");
-        appendCard(html, "Toplam alış (TL)", totalBoughtTl);
-        appendCard(html, "Toplam satış (TL)", totalSoldTl);
-        appendCard(html, "Mevcut stok miktarı", totalCurrentAmount);
-        appendCard(html, "Stok toplam maliyeti (TL)", totalStockCostTl);
+        appendCard(html, "Toplam alış", formatCurrency(totalBoughtTl), "border-primary", "Tüm alış işlemlerinin toplamı");
+        appendCard(html, "Toplam satış", formatCurrency(totalSoldTl), "border-info", "Tüm satış işlemlerinin toplamı");
+        appendCard(html, "Mevcut stok miktarı", format(totalCurrentAmount), "kpi-card-navy", activeProductCount + " aktif yatırım aracında");
+        appendCard(html, "Stok toplam maliyeti", formatCurrency(totalStockCostTl), "border-warning", "Kayıtlı stokların maliyet toplamı");
         html.append("        </section>\n")
-                .append("        <section class=\"card rounded-3 shadow-sm border-0 mb-4\" aria-labelledby=\"portfolio-chart-heading\">\n")
-                .append("            <div class=\"card-body\">\n")
-                .append("                <h2 id=\"portfolio-chart-heading\" class=\"h5 card-title mb-3\">Ürün bazında mevcut stok değeri (TL)</h2>\n");
-        boolean hasCurrentStock = summaries.stream()
-                .anyMatch(summary -> summary.currentAmountTl().compareTo(BigDecimal.ZERO) > 0);
+                .append("        <section class=\"card rounded-3 shadow-sm border mb-4\" aria-labelledby=\"portfolio-chart-heading\">\n")
+                .append("            <div class=\"card-header bg-white border-bottom py-3 d-flex flex-wrap justify-content-between align-items-center gap-2\">\n")
+                .append("                <h2 id=\"portfolio-chart-heading\" class=\"h5 mb-0\">Ürün bazında mevcut stok değeri (TL)</h2>\n")
+                .append("                <span class=\"badge rounded-pill product-ticker px-3 py-2 tabular-nums\">Güncel stok değeri: ")
+                .append(formatCurrency(totalCurrentStockValueTl)).append("</span>\n")
+                .append("            </div>\n")
+                .append("            <div class=\"card-body\">\n");
         if (hasCurrentStock) {
-            html.append("                <div id=\"portfolio-stock-chart\" role=\"img\" aria-label=\"Ürünlere göre mevcut stok değerlerini TL cinsinden gösteren pasta grafik\"></div>\n");
+            html.append("                <div id=\"portfolio-stock-chart\" role=\"img\" aria-label=\"Ürünlere göre mevcut stok değerlerini TL cinsinden gösteren halka grafik\"></div>\n");
         } else {
             html.append("                <p class=\"text-secondary mb-0\">Grafikte gösterilecek mevcut stok değeri bulunmuyor.</p>\n");
         }
         html.append("            </div>\n        </section>\n")
-                .append("        <section class=\"card rounded-3 shadow-sm border-0 mb-4\" aria-labelledby=\"products-heading\">\n")
-                .append("            <div class=\"card-body\">\n")
-                .append("                <h2 id=\"products-heading\" class=\"h5 card-title mb-3\">Ürün detayları</h2>\n")
+                .append("        <section class=\"card rounded-3 shadow-sm border mb-4\" aria-labelledby=\"products-heading\">\n")
+                .append("            <div class=\"card-header bg-white border-bottom py-3 d-flex flex-wrap justify-content-between align-items-center gap-2\">\n")
+                .append("                <h2 id=\"products-heading\" class=\"h5 mb-0\">Ürün detayları</h2>\n")
+                .append("                <span class=\"small text-secondary\">Tüm parasal değerler TL cinsindendir</span>\n")
+                .append("            </div>\n")
+                .append("            <div class=\"card-body p-0\">\n")
                 .append("                <div class=\"table-responsive\">\n")
-                .append("                    <table class=\"table table-striped table-hover align-middle mb-0\">\n")
-                .append("                        <thead class=\"table-dark\">\n                            <tr>\n")
-                .append("                                <th scope=\"col\">Ürün</th>\n")
+                .append("                    <table class=\"table table-striped table-hover align-middle report-table mb-0\">\n")
+                .append("                        <thead>\n                            <tr>\n")
+                .append("                                <th scope=\"col\" class=\"ps-3\">Ürün</th>\n")
                 .append("                                <th scope=\"col\" class=\"text-end\">Alınan miktar</th>\n")
                 .append("                                <th scope=\"col\" class=\"text-end\">Toplam alış (TL)</th>\n")
                 .append("                                <th scope=\"col\" class=\"text-end\">Satılan miktar</th>\n")
@@ -266,40 +358,55 @@ public class TransactionManagementService {
                 .append("                                <th scope=\"col\" class=\"text-end\">Mevcut stok</th>\n")
                 .append("                                <th scope=\"col\" class=\"text-end\">Stok maliyeti (TL)</th>\n")
                 .append("                                <th scope=\"col\" class=\"text-end\">Birim maliyet (TL)</th>\n")
-                .append("                                <th scope=\"col\" class=\"text-end\">Stok yokken kâr/zarar (TL)</th>\n")
+                .append("                                <th scope=\"col\" class=\"text-end\">Kâr/zarar (TL)</th>\n")
+                .append("                                <th scope=\"col\" class=\"text-end pe-3\">Kâr/zarar (%)</th>\n")
                 .append("                            </tr>\n                        </thead>\n                        <tbody>\n");
 
         if (summaries.isEmpty()) {
-            html.append("                            <tr><td colspan=\"9\" class=\"text-center text-secondary py-4\">Bu kişi için ürün veya işlem kaydı bulunamadı.</td></tr>\n");
+            html.append("                            <tr><td colspan=\"10\" class=\"text-center text-secondary py-4\">Bu kişi için ürün veya işlem kaydı bulunamadı.</td></tr>\n");
         } else {
             for (ProductSummary summary : summaries) {
                 boolean hasNoStock = summary.currentAmount().compareTo(BigDecimal.ZERO) == 0;
                 BigDecimal productProfitLoss = hasNoStock
                         ? summary.totalSoldTl.subtract(summary.totalBoughtTl)
                         : null;
-                html.append("                            <tr>\n                                <th scope=\"row\">")
-                        .append(escapeHtml(summary.product.getName())).append(" (")
-                        .append(escapeHtml(summary.product.getShortname())).append(")</th>\n")
-                        .append("                                <td class=\"text-end\">").append(format(summary.boughtAmount)).append("</td>\n")
-                        .append("                                <td class=\"text-end\">").append(format(summary.totalBoughtTl)).append("</td>\n")
-                        .append("                                <td class=\"text-end\">").append(format(summary.soldAmount)).append("</td>\n")
-                        .append("                                <td class=\"text-end\">").append(format(summary.totalSoldTl)).append("</td>\n")
-                        .append("                                <td class=\"text-end\">").append(format(summary.currentAmount())).append("</td>\n")
-                        .append("                                <td class=\"text-end\">").append(format(summary.stockCostTl())).append("</td>\n")
-                        .append("                                <td class=\"text-end\">").append(format(summary.unitCostTl())).append("</td>\n")
-                        .append("                                <td class=\"text-end\">")
-                        .append(productProfitLoss == null ? "—" : format(productProfitLoss))
+                BigDecimal productProfitLossPercent = calculateProfitLossPercentage(
+                        productProfitLoss, summary.totalBoughtTl);
+                html.append("                            <tr>\n                                <th scope=\"row\" class=\"ps-3\">\n")
+                        .append("                                    <span class=\"fw-semibold\">").append(escapeHtml(summary.product.getName())).append("</span>\n")
+                        .append("                                    <span class=\"badge rounded-pill product-ticker ms-1\">")
+                        .append(escapeHtml(summary.product.getShortname())).append("</span>\n")
+                        .append("                                </th>\n")
+                        .append("                                <td class=\"text-end tabular-nums\">").append(format(summary.boughtAmount)).append("</td>\n")
+                        .append("                                <td class=\"text-end tabular-nums\">").append(format(summary.totalBoughtTl)).append("</td>\n")
+                        .append("                                <td class=\"text-end tabular-nums\">").append(format(summary.soldAmount)).append("</td>\n")
+                        .append("                                <td class=\"text-end tabular-nums\">").append(format(summary.totalSoldTl)).append("</td>\n")
+                        .append("                                <td class=\"text-end tabular-nums fw-medium\">").append(format(summary.currentAmount())).append("</td>\n")
+                        .append("                                <td class=\"text-end tabular-nums\">").append(format(summary.stockCostTl())).append("</td>\n")
+                        .append("                                <td class=\"text-end tabular-nums\">").append(format(summary.unitCostTl())).append("</td>\n")
+                        .append("                                <td class=\"text-end tabular-nums\">")
+                        .append(formatSignedAmount(productProfitLoss))
+                        .append("</td>\n")
+                        .append("                                <td class=\"text-end pe-3 tabular-nums\">")
+                        .append(formatProfitLossPercentBadge(productProfitLossPercent))
                         .append("</td>\n                            </tr>\n");
             }
         }
+        BigDecimal totalProfitLossPercent = calculateProfitLossPercentage(
+                profitLossWithoutStockTl, totalBoughtWithoutStockTl);
         html.append("                        </tbody>\n                        <tfoot>\n")
-                .append("                            <tr class=\"table-success\">\n")
-                .append("                                <th colspan=\"8\" scope=\"row\">Stoksuz yatırım araçları toplam kâr/zararı (TL)</th>\n")
-                .append("                                <td class=\"text-end fw-semibold\">").append(format(profitLossWithoutStockTl)).append("</td>\n")
+                .append("                            <tr>\n")
+                .append("                                <th colspan=\"8\" scope=\"row\" class=\"ps-3 py-3\">Stoksuz yatırım araçları toplam kâr/zararı (TL)</th>\n")
+                .append("                                <td class=\"text-end fw-semibold tabular-nums py-3\">").append(formatSignedAmount(profitLossWithoutStockTl)).append("</td>\n")
+                .append("                                <td class=\"text-end pe-3 tabular-nums py-3\">").append(formatProfitLossPercentBadge(totalProfitLossPercent)).append("</td>\n")
                 .append("                            </tr>\n                        </tfoot>\n                    </table>\n")
                 .append("                </div>\n            </div>\n        </section>\n")
-                .append("        <p class=\"small text-secondary\">Stok yokken kâr/zarar, mevcut stoku sıfır olan ürünlerde toplam satıştan toplam alışın çıkarılmasıyla hesaplanır. ")
-                .append("Birim maliyet, Stock kaydındaki medianCostTl alanından alınır. Rapor para değerlerini TL olarak gösterir.</p>\n")
+                .append("        <aside class=\"report-note rounded-3 p-3 small\" aria-label=\"Hesaplama notları\">\n")
+                .append("            <span class=\"badge bg-info text-dark fw-semibold me-2\">Bilgi</span>\n")
+                .append("            Stok yokken kâr/zarar, mevcut stoku sıfır olan ürünlerde toplam satıştan toplam alışın çıkarılmasıyla; ")
+                .append("kâr/zarar yüzdesi ise bu tutarın toplam alışa oranlanmasıyla hesaplanır. ")
+                .append("Birim maliyet, Stock kaydındaki medianCostTl alanından alınır. Rapor para değerlerini TL olarak gösterir.\n")
+                .append("        </aside>\n")
                 .append("    </main>\n");
         if (hasCurrentStock) {
             appendStockChartScript(html, summaries);
@@ -328,10 +435,13 @@ public class TransactionManagementService {
         html.append("\n            ]);\n")
                 .append("            const chart = new google.visualization.PieChart(document.getElementById('portfolio-stock-chart'));\n")
                 .append("            chart.draw(data, {\n")
-                .append("                chartArea: { left: 12, top: 12, width: '96%', height: '88%' },\n")
-                .append("                legend: { position: 'right', textStyle: { color: '#0A273D' } },\n")
+                .append("                pieHole: 0.45,\n")
+                .append("                backgroundColor: 'transparent',\n")
+                .append("                pieSliceBorderColor: '#FFFFFF',\n")
+                .append("                chartArea: { left: 16, top: 16, width: '94%', height: '86%' },\n")
+                .append("                legend: { position: 'right', textStyle: { color: '#0A273D', fontSize: 13 } },\n")
                 .append("                tooltip: { text: 'both' },\n")
-                .append("                colors: ['#059688', '#3AA7EA', '#FFBE3C', '#1B3E65', '#63B9A4', '#6EBBEE', '#FFCF6E', '#007171', '#A7D5C2', '#B2DDF8']\n")
+                .append("                colors: ['#059688', '#1B3E65', '#3AA7EA', '#FFBE3C', '#007171', '#63B9A4', '#6EBBEE', '#FFCF6E', '#A7D5C2', '#B2DDF8']\n")
                 .append("            });\n")
                 .append("        }\n")
                 .append("        window.addEventListener('resize', drawPortfolioStockChart);\n")
@@ -344,17 +454,65 @@ public class TransactionManagementService {
                 .replace("\u2028", "\\u2028").replace("\u2029", "\\u2029")
                 .replace("<", "\\x3C").replace(">", "\\x3E").replace("&", "\\x26");
     }
-    private void appendCard(StringBuilder html, String label, BigDecimal value) {
+
+    private void appendCard(StringBuilder html, String label, String valueText, String accentClass, String subtitle) {
         html.append("            <div class=\"col\">\n")
-                .append("                <div class=\"card h-100 shadow-sm border-0 border-top border-4 border-primary\">\n")
+                .append("                <div class=\"card h-100 shadow-sm border-0 border-top border-4 ").append(accentClass).append("\">\n")
                 .append("                    <div class=\"card-body\">\n")
-                .append("                        <h2 class=\"h6 card-title text-secondary\">").append(escapeHtml(label)).append("</h2>\n")
-                .append("                        <p class=\"fs-4 fw-semibold text-primary mb-0\">").append(format(value)).append("</p>\n")
+                .append("                        <h2 class=\"h6 card-title text-secondary mb-2\">").append(escapeHtml(label)).append("</h2>\n")
+                .append("                        <p class=\"fs-4 fw-bold text-dark tabular-nums mb-1\">").append(escapeHtml(valueText)).append("</p>\n")
+                .append("                        <p class=\"small text-secondary mb-0\">").append(escapeHtml(subtitle)).append("</p>\n")
                 .append("                    </div>\n                </div>\n            </div>\n");
     }
 
+    private BigDecimal calculateProfitLossPercentage(BigDecimal profitLoss, BigDecimal totalBoughtTl) {
+        if (profitLoss == null || totalBoughtTl == null || totalBoughtTl.compareTo(BigDecimal.ZERO) <= 0) {
+            return null;
+        }
+        return profitLoss.multiply(BigDecimal.valueOf(100))
+                .divide(totalBoughtTl, 2, RoundingMode.HALF_UP);
+    }
+
+    private String formatSignedAmount(BigDecimal amount) {
+        if (amount == null) {
+            return "<span class=\"text-secondary\">—</span>";
+        }
+        int cmp = amount.compareTo(BigDecimal.ZERO);
+        if (cmp > 0) {
+            return "<span class=\"text-success fw-semibold\">+" + format(amount) + "</span>";
+        }
+        if (cmp < 0) {
+            return "<span class=\"text-danger fw-semibold\">" + format(amount) + "</span>";
+        }
+        return "<span class=\"text-secondary\">" + format(amount) + "</span>";
+    }
+
+    private String formatProfitLossPercentBadge(BigDecimal percentage) {
+        if (percentage == null) {
+            return "<span class=\"text-secondary\">—</span>";
+        }
+        int cmp = percentage.compareTo(BigDecimal.ZERO);
+        if (cmp < 0) {
+            return "<span class=\"badge rounded-pill profit-loss-badge profit-loss-negative\" aria-label=\"Zarar\">▼ "
+                    + format(percentage) + "%</span>";
+        }
+        if (cmp > 0) {
+            return "<span class=\"badge rounded-pill profit-loss-badge profit-loss-positive\" aria-label=\"Kâr\">▲ +"
+                    + format(percentage) + "%</span>";
+        }
+        return "<span class=\"badge rounded-pill profit-loss-badge profit-loss-neutral\" aria-label=\"Nötr\">"
+                + format(percentage) + "%</span>";
+    }
+
+    private String formatCurrency(BigDecimal value) {
+        return format(value) + " TL";
+    }
+
     private String format(BigDecimal value) {
-        return valueOrZero(value).setScale(2, RoundingMode.HALF_UP).toPlainString();
+        DecimalFormatSymbols symbols = DecimalFormatSymbols.getInstance(Locale.forLanguageTag("tr-TR"));
+        DecimalFormat formatter = new DecimalFormat("#,##0.00", symbols);
+        formatter.setRoundingMode(RoundingMode.HALF_UP);
+        return formatter.format(valueOrZero(value));
     }
 
     private BigDecimal valueOrZero(BigDecimal value) {
