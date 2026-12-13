@@ -43,13 +43,13 @@ public class FinancialHelperCliApplication {
 		yzg = productRepository.save(yzg);
 		CreateTransactionDto tx11 = new CreateTransactionDto(hatice.getId(), yzg.getId(),
 				new BigDecimal(1325), new BigDecimal(4.896717), BigDecimal.ONE,
-				TransactionType.BUY, LocalDate.of(2024,10,17));
+				TransactionType.BUY, LocalDate.of(2024,10,17), BigDecimal.ONE, "");
 		CreateTransactionDto tx12 = new CreateTransactionDto(hatice.getId(), yzg.getId(),
 				new BigDecimal(1471), new BigDecimal(4.879576), BigDecimal.ONE,
-				TransactionType.BUY, LocalDate.of(2024,11,11));
+				TransactionType.BUY, LocalDate.of(2024,11,11), BigDecimal.ONE, "");
 		CreateTransactionDto tx13 = new CreateTransactionDto(hatice.getId(), yzg.getId(),
 				new BigDecimal(2796), new BigDecimal(9.758658), BigDecimal.ONE,
-				TransactionType.SELL, LocalDate.of(2025,11,28));
+				TransactionType.SELL, LocalDate.of(2025,11,28), BigDecimal.ONE, "");
 		transactionManagementService.addTransaction(tx11);
 		transactionManagementService.addTransaction(tx12);
 		transactionManagementService.addTransaction(tx13);
@@ -63,10 +63,10 @@ public class FinancialHelperCliApplication {
 		aft = productRepository.save(aft);
 		CreateTransactionDto tx21 = new CreateTransactionDto(hatice.getId(), aft.getId(),
 				new BigDecimal(23417), new BigDecimal(0.853935), BigDecimal.ONE,
-				TransactionType.BUY, LocalDate.of(2026,1,21));
+				TransactionType.BUY, LocalDate.of(2026,1,21), BigDecimal.ONE, "");
 		CreateTransactionDto tx22 = new CreateTransactionDto(hatice.getId(), aft.getId(),
 				new BigDecimal(23417), new BigDecimal(0.996821), BigDecimal.ONE,
-				TransactionType.SELL, LocalDate.of(2026,5,20));
+				TransactionType.SELL, LocalDate.of(2026,5,20), BigDecimal.ONE, "");
 		transactionManagementService.addTransaction(tx21);
 		transactionManagementService.addTransaction(tx22);
 
@@ -79,10 +79,10 @@ public class FinancialHelperCliApplication {
 		afa = productRepository.save(afa);
 		CreateTransactionDto tx31 = new CreateTransactionDto(hatice.getId(), aft.getId(),
 				new BigDecimal(27978), new BigDecimal(1.005857), BigDecimal.ONE,
-				TransactionType.BUY, LocalDate.of(2026,1,22));
+				TransactionType.BUY, LocalDate.of(2026,1,22), BigDecimal.ONE, "");
 		CreateTransactionDto tx32 = new CreateTransactionDto(hatice.getId(), aft.getId(),
 				new BigDecimal(27978), new BigDecimal(1.166541), BigDecimal.ONE,
-				TransactionType.SELL, LocalDate.of(2026,5,20));
+				TransactionType.SELL, LocalDate.of(2026,5,20), BigDecimal.ONE, "");
 		transactionManagementService.addTransaction(tx31);
 		transactionManagementService.addTransaction(tx32);
 
@@ -95,25 +95,25 @@ public class FinancialHelperCliApplication {
 		xau = productRepository.save(xau);
 		CreateTransactionDto tx41 = new CreateTransactionDto(hatice.getId(), xau.getId(),
 				new BigDecimal(2.97), new BigDecimal(2518.97), BigDecimal.ONE,
-				TransactionType.BUY, LocalDate.of(2024,6,24));
+				TransactionType.BUY, LocalDate.of(2024,6,24), BigDecimal.ONE, "");
 		CreateTransactionDto tx42 = new CreateTransactionDto(hatice.getId(), xau.getId(),
 				new BigDecimal(2.89), new BigDecimal(3460.20), BigDecimal.ONE,
-				TransactionType.BUY, LocalDate.of(2025,3,24));
+				TransactionType.BUY, LocalDate.of(2025,3,24), BigDecimal.ONE, "");
 		CreateTransactionDto tx43 = new CreateTransactionDto(hatice.getId(), xau.getId(),
 				new BigDecimal(3.46), new BigDecimal(4335.26), BigDecimal.ONE,
-				TransactionType.BUY, LocalDate.of(2025,8,11));
+				TransactionType.BUY, LocalDate.of(2025,8,11), BigDecimal.ONE, "");
 		CreateTransactionDto tx44 = new CreateTransactionDto(hatice.getId(), xau.getId(),
 				new BigDecimal(1.78), new BigDecimal(5617.97), BigDecimal.ONE,
-				TransactionType.BUY, LocalDate.of(2025,11,18));
+				TransactionType.BUY, LocalDate.of(2025,11,18), BigDecimal.ONE, "");
 		CreateTransactionDto tx45 = new CreateTransactionDto(hatice.getId(), xau.getId(),
 				new BigDecimal(0.92), new BigDecimal(6521.73), BigDecimal.ONE,
-				TransactionType.BUY, LocalDate.of(2026,03,23));
+				TransactionType.BUY, LocalDate.of(2026,03,23), BigDecimal.ONE, "");
 		CreateTransactionDto tx46 = new CreateTransactionDto(hatice.getId(), xau.getId(),
 				new BigDecimal(7.98), new BigDecimal(6754.73), BigDecimal.ONE,
-				TransactionType.BUY, LocalDate.of(2026,05,22));
+				TransactionType.BUY, LocalDate.of(2026,05,22), BigDecimal.ONE, "");
 		CreateTransactionDto tx47 = new CreateTransactionDto(hatice.getId(), xau.getId(),
 				new BigDecimal(2.23), new BigDecimal(6726.45), BigDecimal.ONE,
-				TransactionType.BUY, LocalDate.of(2026,10,19));
+				TransactionType.BUY, LocalDate.of(2026,10,19), BigDecimal.ONE, "");
 		transactionManagementService.addTransaction(tx41);
 		transactionManagementService.addTransaction(tx42);
 		transactionManagementService.addTransaction(tx43);
@@ -131,13 +131,13 @@ public class FinancialHelperCliApplication {
 		tmg = productRepository.save(tmg);
 		CreateTransactionDto tx51 = new CreateTransactionDto(hatice.getId(), tmg.getId(),
 				new BigDecimal(1000), new BigDecimal(2), BigDecimal.ONE,
-				TransactionType.BUY, LocalDate.of(2026,12,1));
+				TransactionType.BUY, LocalDate.of(2026,12,1), BigDecimal.ONE, "");
 		CreateTransactionDto tx52 = new CreateTransactionDto(hatice.getId(), tmg.getId(),
 				new BigDecimal(500), new BigDecimal(1), BigDecimal.ONE,
-				TransactionType.SELL, LocalDate.of(2026,12,2));
+				TransactionType.SELL, LocalDate.of(2026,12,2), BigDecimal.ONE, "");
 		CreateTransactionDto tx53 = new CreateTransactionDto(hatice.getId(), tmg.getId(),
 				new BigDecimal(250), new BigDecimal(3), BigDecimal.ONE,
-				TransactionType.SELL, LocalDate.of(2026,12,3));
+				TransactionType.SELL, LocalDate.of(2026,12,3), BigDecimal.ONE, "");
 		transactionManagementService.addTransaction(tx51);
 		transactionManagementService.addTransaction(tx52);
 		transactionManagementService.addTransaction(tx53);
@@ -151,10 +151,10 @@ public class FinancialHelperCliApplication {
 		iog = productRepository.save(iog);
 		CreateTransactionDto tx61 = new CreateTransactionDto(hatice.getId(), iog.getId(),
 				new BigDecimal(1500), new BigDecimal(10), BigDecimal.ONE,
-				TransactionType.BUY, LocalDate.of(2026,12,1));
+				TransactionType.BUY, LocalDate.of(2026,12,1), BigDecimal.ONE, "");
 		CreateTransactionDto tx62 = new CreateTransactionDto(hatice.getId(), iog.getId(),
 				new BigDecimal(500), new BigDecimal(20), BigDecimal.ONE,
-				TransactionType.SELL, LocalDate.of(2026,12,2));
+				TransactionType.SELL, LocalDate.of(2026,12,2), BigDecimal.ONE, "");
 		transactionManagementService.addTransaction(tx61);
 		transactionManagementService.addTransaction(tx62);
 
@@ -167,14 +167,14 @@ public class FinancialHelperCliApplication {
 		btc = productRepository.save(btc);
 		CreateTransactionDto tx71 = new CreateTransactionDto(hatice.getId(), btc.getId(),
 				new BigDecimal(1), new BigDecimal(45000), BigDecimal.ONE,
-				TransactionType.BUY, LocalDate.of(2026,12,1));
+				TransactionType.BUY, LocalDate.of(2026,12,1), BigDecimal.ONE, "");
 		CreateTransactionDto tx72 = new CreateTransactionDto(hatice.getId(), btc.getId(),
 				new BigDecimal(1), new BigDecimal(20000), BigDecimal.ONE,
-				TransactionType.SELL, LocalDate.of(2026,12,2));
+				TransactionType.SELL, LocalDate.of(2026,12,2), BigDecimal.ONE, "");
 		transactionManagementService.addTransaction(tx71);
 		transactionManagementService.addTransaction(tx72);
 
-		transactionManagementService.createSummary(hatice);
+		transactionManagementService.writeSummaryReport(hatice);
 
 		/*Person must = new Person();
 		must = personService.savePerson("Mustafa");

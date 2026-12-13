@@ -35,6 +35,9 @@ public class Transaction {
     private BigDecimal totalCostTl;
 
     @Column(precision = 19, scale = 6)
+    private BigDecimal commission;
+
+    @Column(precision = 19, scale = 6)
     private BigDecimal priceDollar;
 
     @Column(precision = 19, scale = 6)
@@ -46,4 +49,7 @@ public class Transaction {
 
     @Column(nullable = false)
     private LocalDateTime createDate;
+
+    @Column
+    private String note;
 }

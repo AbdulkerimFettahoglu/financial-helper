@@ -34,10 +34,10 @@ public class TestController {
         Product tmg = productRepository.findByShortname("TMG").get();
         List<Transaction> ls = transactionRepository.findAll();
         transactionRepository.deleteAll(ls);
-        CreateTransactionDto tx1 = new CreateTransactionDto(nur.getId(), tmg.getId(), new BigDecimal(40853), new BigDecimal(0.73476), BigDecimal.ONE, TransactionType.BUY, LocalDate.now());
-        CreateTransactionDto tx2 = new CreateTransactionDto(nur.getId(), tmg.getId(), new BigDecimal(25953), new BigDecimal(0.77035), BigDecimal.ONE, TransactionType.BUY, LocalDate.now());
-        CreateTransactionDto tx3 = new CreateTransactionDto(nur.getId(), tmg.getId(), new BigDecimal(17325), new BigDecimal(0.86600), BigDecimal.ONE, TransactionType.BUY, LocalDate.now());
-        CreateTransactionDto tx4 = new CreateTransactionDto(nur.getId(), tmg.getId(), new BigDecimal(35760), new BigDecimal(0.95968), BigDecimal.ONE, TransactionType.SELL, LocalDate.now());
+        CreateTransactionDto tx1 = new CreateTransactionDto(nur.getId(), tmg.getId(), new BigDecimal(40853), new BigDecimal(0.73476), BigDecimal.ONE, TransactionType.BUY, LocalDate.now(), BigDecimal.ONE, "");
+        CreateTransactionDto tx2 = new CreateTransactionDto(nur.getId(), tmg.getId(), new BigDecimal(25953), new BigDecimal(0.77035), BigDecimal.ONE, TransactionType.BUY, LocalDate.now(), BigDecimal.ONE, "");
+        CreateTransactionDto tx3 = new CreateTransactionDto(nur.getId(), tmg.getId(), new BigDecimal(17325), new BigDecimal(0.86600), BigDecimal.ONE, TransactionType.BUY, LocalDate.now(), BigDecimal.ONE, "");
+        CreateTransactionDto tx4 = new CreateTransactionDto(nur.getId(), tmg.getId(), new BigDecimal(35760), new BigDecimal(0.95968), BigDecimal.ONE, TransactionType.SELL, LocalDate.now(), BigDecimal.ONE, "");
         transactionManagementService.addTransaction(tx1);
         transactionManagementService.addTransaction(tx2);
         transactionManagementService.addTransaction(tx3);
@@ -47,7 +47,7 @@ public class TestController {
     @GetMapping("/create-summary")
     public void createSummay() {
         Person hatice = personRepository.findByName("Hatice").get();
-        transactionManagementService.createSummary(hatice);
+        transactionManagementService.writeSummaryReport(hatice);
     }
 
 }

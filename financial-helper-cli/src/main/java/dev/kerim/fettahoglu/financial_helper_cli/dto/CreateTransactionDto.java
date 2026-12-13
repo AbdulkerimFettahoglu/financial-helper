@@ -20,5 +20,7 @@ public class CreateTransactionDto {
     private BigDecimal priceDollar;
     private TransactionType type;
     private LocalDate transactionDate;
+    private BigDecimal commission;
+    private String note;
 
 }
