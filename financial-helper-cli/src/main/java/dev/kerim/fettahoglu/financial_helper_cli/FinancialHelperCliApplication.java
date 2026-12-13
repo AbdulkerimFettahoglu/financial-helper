@@ -2,21 +2,16 @@ package dev.kerim.fettahoglu.financial_helper_cli;
 
 import dev.kerim.fettahoglu.financial_helper_cli.dto.CreateTransactionDto;
 import dev.kerim.fettahoglu.financial_helper_cli.entity.*;
-import dev.kerim.fettahoglu.financial_helper_cli.repo.PersonRepository;
 import dev.kerim.fettahoglu.financial_helper_cli.repo.ProductRepository;
-import dev.kerim.fettahoglu.financial_helper_cli.repo.TransactionRepository;
 import dev.kerim.fettahoglu.financial_helper_cli.service.PersonService;
 import dev.kerim.fettahoglu.financial_helper_cli.service.TransactionManagementService;
 import jakarta.annotation.PostConstruct;
 import lombok.RequiredArgsConstructor;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
-import org.springframework.web.bind.annotation.GetMapping;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
-import java.time.LocalDateTime;
-import java.util.List;
 
 @SpringBootApplication
 @RequiredArgsConstructor

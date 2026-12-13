@@ -44,7 +44,8 @@ class TransactionManagementServiceTest {
     @Mock
     private StockRepository stockRepository;
 
-    private final HtmlReportBuilder htmlReportBuilder = new HtmlReportBuilder();\r\n    private TransactionManagementService service;
+    private final HtmlReportBuilder htmlReportBuilder = new HtmlReportBuilder();
+    private TransactionManagementService service;
     private Path generatedReport;
 
     @BeforeEach
