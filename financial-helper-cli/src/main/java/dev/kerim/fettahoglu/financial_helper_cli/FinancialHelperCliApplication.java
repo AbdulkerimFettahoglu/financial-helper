@@ -72,10 +72,10 @@ public class FinancialHelperCliApplication {
 		afa.setPriceTl(new BigDecimal(1.208615));
 		afa.setPriceDollar(BigDecimal.ONE);
 		afa = productRepository.save(afa);
-		CreateTransactionDto tx31 = new CreateTransactionDto(hatice.getId(), aft.getId(),
+		CreateTransactionDto tx31 = new CreateTransactionDto(hatice.getId(), afa.getId(),
 				new BigDecimal(27978), new BigDecimal(1.005857), BigDecimal.ONE,
 				TransactionType.BUY, LocalDate.of(2026,1,22), BigDecimal.ONE, "");
-		CreateTransactionDto tx32 = new CreateTransactionDto(hatice.getId(), aft.getId(),
+		CreateTransactionDto tx32 = new CreateTransactionDto(hatice.getId(), afa.getId(),
 				new BigDecimal(27978), new BigDecimal(1.166541), BigDecimal.ONE,
 				TransactionType.SELL, LocalDate.of(2026,5,20), BigDecimal.ONE, "");
 		transactionManagementService.addTransaction(tx31);
