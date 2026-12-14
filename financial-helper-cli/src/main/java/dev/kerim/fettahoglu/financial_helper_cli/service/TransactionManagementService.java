@@ -76,7 +76,9 @@ public class TransactionManagementService {
         transaction.setPriceDollar(tx.getPriceDollar());
         transaction.setTotalCostDollar(new BigDecimal(tx.getPriceDollar().doubleValue() * tx.getAmount().doubleValue()));
         transaction.setType(tx.getType()); // BUY / SELL
-        transaction.setCreateDate(LocalDateTime.now());
+        transaction.setCreateDate(tx.getTransactionDate() != null
+                ? tx.getTransactionDate().atStartOfDay()
+                : LocalDateTime.now());
         transaction.setCommission(tx.getCommission());
         transaction.setNote(tx.getNote());
 
