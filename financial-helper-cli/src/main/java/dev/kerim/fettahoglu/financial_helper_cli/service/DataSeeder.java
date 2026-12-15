@@ -1,4 +1,4 @@
-﻿package dev.kerim.fettahoglu.financial_helper_cli.service;
+package dev.kerim.fettahoglu.financial_helper_cli.service;
 
 import dev.kerim.fettahoglu.financial_helper_cli.dto.CreateTransactionDto;
 import dev.kerim.fettahoglu.financial_helper_cli.dto.SeedData;

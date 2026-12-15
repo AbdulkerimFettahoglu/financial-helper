@@ -29,4 +29,14 @@ public class PersonService {
                 sb.append(person.getName()).append(", "));
         return sb.toString();
     }
+
+    public Person getPerson(String name) {
+        Optional<Person> personOpt = personRepository.findByName(name);
+        if (personOpt.isPresent()) {
+            return personOpt.get();
+        } else  {
+            throw new RuntimeException("person not found.");
+        }
+    }
+
 }

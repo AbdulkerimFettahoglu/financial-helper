@@ -46,8 +46,8 @@ public class TestController {
 
     @GetMapping("/create-summary")
     public void createSummay() {
-        Person hatice = personRepository.findByName("Hatice").get();
-        transactionManagementService.writeSummaryReport(hatice);
+        List<Person> persons = personRepository.findAll();
+        persons.forEach(transactionManagementService::writeSummaryReport);
     }
 
 }

@@ -1,4 +1,4 @@
-﻿package dev.kerim.fettahoglu.financial_helper_cli.dto;
+package dev.kerim.fettahoglu.financial_helper_cli.dto;
 
 import dev.kerim.fettahoglu.financial_helper_cli.entity.AmountType;
 
