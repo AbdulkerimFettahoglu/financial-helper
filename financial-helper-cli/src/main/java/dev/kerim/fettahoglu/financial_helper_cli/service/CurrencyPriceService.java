@@ -4,7 +4,6 @@ import dev.kerim.fettahoglu.financial_helper_cli.client.TurkishLiraRatesClient;
 import dev.kerim.fettahoglu.financial_helper_cli.dto.rates.MarketItemDto;
 import dev.kerim.fettahoglu.financial_helper_cli.dto.rates.RatesResponseDto;
 import dev.kerim.fettahoglu.financial_helper_cli.dto.rates.TcmbCurrencyDto;
-import dev.kerim.fettahoglu.financial_helper_cli.entity.Product;
 import dev.kerim.fettahoglu.financial_helper_cli.repo.ProductRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
