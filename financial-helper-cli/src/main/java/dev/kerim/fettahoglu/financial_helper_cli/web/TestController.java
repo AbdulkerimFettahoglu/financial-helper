@@ -1,13 +1,13 @@
 package dev.kerim.fettahoglu.financial_helper_cli.web;
 
 import dev.kerim.fettahoglu.financial_helper_cli.dto.CreateTransactionDto;
-import dev.kerim.fettahoglu.financial_helper_cli.entity.Person;
-import dev.kerim.fettahoglu.financial_helper_cli.entity.Product;
-import dev.kerim.fettahoglu.financial_helper_cli.entity.Transaction;
-import dev.kerim.fettahoglu.financial_helper_cli.entity.TransactionType;
+import dev.kerim.fettahoglu.financial_helper_cli.dto.FundPriceDto;
+import dev.kerim.fettahoglu.financial_helper_cli.entity.*;
 import dev.kerim.fettahoglu.financial_helper_cli.repo.PersonRepository;
 import dev.kerim.fettahoglu.financial_helper_cli.repo.ProductRepository;
 import dev.kerim.fettahoglu.financial_helper_cli.repo.TransactionRepository;
+import dev.kerim.fettahoglu.financial_helper_cli.service.CurrencyPriceService;
+import dev.kerim.fettahoglu.financial_helper_cli.service.FundPriceService;
 import dev.kerim.fettahoglu.financial_helper_cli.service.PersonService;
 import dev.kerim.fettahoglu.financial_helper_cli.service.TransactionManagementService;
 import lombok.RequiredArgsConstructor;
@@ -22,11 +22,13 @@ import java.util.List;
 @RequiredArgsConstructor
 public class TestController {
 
+    private final FundPriceService fundPriceService;
     private final PersonService personService;
     private final PersonRepository personRepository;
     private final ProductRepository productRepository;
     private final TransactionRepository transactionRepository;
     private final TransactionManagementService transactionManagementService;
+    private final CurrencyPriceService currencyPriceService;
 
     @GetMapping("/fdsa")
     public void fdsa() {
@@ -48,6 +50,21 @@ public class TestController {
     public void createSummay() {
         List<Person> persons = personRepository.findAll();
         persons.forEach(transactionManagementService::writeSummaryReport);
+    }
+
+    @GetMapping("/update-stock-price")
+    public void updateStockPrice() {
+        List<Product> products = productRepository.findAllByAmountType(AmountType.STOCK);
+        products.forEach(product -> {
+            FundPriceDto fundPriceDto = fundPriceService.getFundPrice(product.getShortname(), LocalDate.now());
+            product.setPriceTl(fundPriceDto.getPrice());
+            productRepository.save(product);
+        });
+    }
+
+    @GetMapping("/update-currency-price")
+    public void updateCurrencyPrice() {
+        currencyPriceService.updatePrices();
     }
 
 }
